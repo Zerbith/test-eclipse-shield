@@ -256,5 +256,13 @@ public class EclipseActivity extends SDLActivity {
             multicastLock.release();
         }
         super.onDestroy();
+        // END THE PROCESS WITH THE ACTIVITY. SDL keeps its controller list in a Java static
+        // (SDLControllerManager.mJoystickHandler) that survives into the next activity in the same
+        // process, while the native side starts empty: pads already in that list were never announced
+        // again, so they did nothing and were missing from co-op until the Shield rebooted. Our own
+        // native globals have the same problem. A fresh process next time starts everything clean.
+        if (!isChangingConfigurations()) {
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }
     }
 }
