@@ -75,11 +75,11 @@ typedef struct {
  * in milliseconds in /tmp/coop-audio-depth and reconnect. */
 #define COOP_AUDIO_DEFAULT_DEPTH_MS 40
 
-/* Per-source gain in MIX mode. Two independent game mixes are each mastered to
- * use the whole scale, so summing them at unity would sit on the limiter and
- * pump. -2.5 dB each keeps the sum near full scale on real material and leaves
- * the limiter as a safety net rather than a permanent effect. */
-#define COOP_AUDIO_MIX_GAIN 0.75f
+/* Per-source gain in MIX mode, before the user's co-op volume (coop_audio_volume). It was 0.75 (-2.5 dB each, to keep
+ * two summed game mixes off the limiter), but on the Shield co-op then sounded far quieter than a Moonlight stream
+ * (user 2026-12-20). Unity here, the volume setting on top (default 150 %), and the soft limiter below catches the
+ * peaks. */
+#define COOP_AUDIO_MIX_GAIN 1.0f
 /* Limiter ceiling, just under full scale so the clamp below never actually bites. */
 #define COOP_AUDIO_LIMIT 32000.0f
 
@@ -1023,6 +1023,11 @@ static void mix_blocks(int16_t *pcm, int16_t *peer_block, int frames, bool ready
         g_peer = 0.0f;
         g_self = listen_mode == COOP_AUDIO_SECONDARY_ONLY ? 0.0f : 1.0f;
     }
+    /* The user's co-op volume (Settings > Co-op > Audio), read per block so the slider acts live. */
+    const int volume_pct = app_configuration != NULL ? app_configuration->coop_audio_volume : 100;
+    const float volume = (volume_pct < 50 ? 50 : volume_pct > 300 ? 300 : volume_pct) / 100.0f;
+    g_self *= volume;
+    g_peer *= volume;
 
     const int ch = coord_channels;
     int32_t sum[COOP_AUDIO_MAX_FRAMES * COOP_AUDIO_MAX_CHANNELS];
@@ -1076,7 +1081,7 @@ static void mix_blocks(int16_t *pcm, int16_t *peer_block, int frames, bool ready
         self_src = self_block;
     }
 
-    const bool limit_mix = listen_mode == COOP_AUDIO_MIX ||
+    const bool limit_mix = listen_mode == COOP_AUDIO_MIX || volume > 1.0f ||
         (ready && (output_role_gain[0] != g_self || output_role_gain[1] != g_peer));
     int32_t peak = 0;
     const float wet_target = filter_active ? 1.0f : 0.0f;

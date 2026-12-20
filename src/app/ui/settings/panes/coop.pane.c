@@ -230,6 +230,17 @@ static void on_filter_changed(lv_event_t *e) {
     }
 }
 
+#define VOLUME_STEP_PCT 10
+
+/* Reads the slider, not app_configuration (same reason as filter_ahead_refresh). */
+static void volume_refresh(lv_obj_t *label, lv_obj_t *slider) {
+    lv_label_set_text_fmt(label, locstr("Co-op volume - %d %%"), lv_slider_get_value(slider) * VOLUME_STEP_PCT);
+}
+
+static void on_volume_changed(lv_event_t *e) {
+    volume_refresh((lv_obj_t *) lv_event_get_user_data(e), lv_event_get_current_target(e));
+}
+
 static void on_filter_ahead_changed(lv_event_t *e) {
     filter_ahead_refresh((coop_pane_t *) lv_event_get_user_data(e), COOP_AUDIO_FILTER_ACCURATE);
 }
@@ -1977,6 +1988,11 @@ static lv_obj_t *create_obj(lv_fragment_t *self, lv_obj_t *container) {
                                         sizeof(audio_entries) / sizeof(audio_entries[0]),
                                         &app_configuration->coop_audio_mode, NULL);
     lv_obj_set_width(audio, LV_PCT(100));
+    lv_obj_t *volume_label = pref_title_label(view, "");
+    lv_obj_t *volume_slider = pref_slider(view, &app_configuration->coop_audio_volume, 50, 300, VOLUME_STEP_PCT);
+    lv_obj_set_width(volume_slider, LV_PCT(100));
+    lv_obj_add_event_cb(volume_slider, on_volume_changed, LV_EVENT_VALUE_CHANGED, volume_label);
+    volume_refresh(volume_label, volume_slider);
     pref_desc_label(view, locstr("Mixing is the default: the client has one selected audio output and couch "
                                  "co-op is a shared soundstage. The secondary host ships PCM to "
                                  "the primary, which mixes it -- picking a single player does not "

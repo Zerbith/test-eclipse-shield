@@ -170,6 +170,10 @@ typedef struct app_settings_t {
      *  still no predictions. Audio delay = this + 5 ms. ini
      *  `coop_audio_filter_ahead_ms`. */
     int coop_audio_filter_ahead_ms;
+    /** Co-op mix volume in percent, 50..300 in 10 steps, default 150 (user 2026-12-20: co-op was much quieter than a
+     *  Moonlight stream). Scales both hosts before the soft limiter; 100 = each host at its own full level.
+     *  ini `coop_audio_volume`. */
+    int coop_audio_volume;
     /** WHICH CODEC PATH CO-OP USES: COOP_STREAM_AUTO / _CORE / _COMPAT.
      *
      *  AUTO reads both hosts' encoders out of serverinfo and picks: same vendor -> the

@@ -121,6 +121,11 @@ be run against the real hosts/Shield, so everything user-visible is "untested" u
   joystick list survives an activity re-create in the same process (SDL 2.30.8 `initialize()` keeps it), so
   pads it already knows are never re-announced to native. EclipseActivity.onDestroy now kills the process.
   Not reproduced or confirmed; no log. Workaround if it recurs: force-stop the app instead of rebooting.
+- Co-op was much quieter than Moonlight (reported 2026-12-20, co-op only, single-PC streams are fine): the mixer
+  scaled each host by 0.75. Now unity times a new setting **Co-op > Audio > "Co-op volume"** (50-300 %, default
+  150, ini `coop_audio_volume`, applied live in `mix_blocks`, soft limiter catches peaks). UNTESTED.
+- Controllers needing re-pairing after a night off (2 Xbox Wireless Controllers, reported 2026-12-20): Shield
+  Bluetooth, not Eclipse. Advised controller firmware update (Xbox Accessories app). Not verified.
 - Not yet reported/verified: 60 FPS smoothness at 4K, audio quality, seam visibility, "monitors off" on the
   AMD host after the env fix, End-stream semantics ("only that PC" was asked once; currently quits both).
 

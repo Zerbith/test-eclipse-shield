@@ -217,6 +217,7 @@ void settings_initialize(app_settings_t *config, char *conf_dir) {
     config->coop_audio_mode = COOP_AUDIO_MIX;
     config->coop_audio_filter = COOP_AUDIO_FILTER_ACCURATE;
     config->coop_audio_filter_ahead_ms = 40;
+    config->coop_audio_volume = 150;
     /* AUTO: the pairing decides. A default of CORE would break every mixed pair on
      * first launch, and a default of COMPAT would quietly cost HEVC and HDR on the
      * same-vendor pairs that are the common case. */
@@ -390,6 +391,7 @@ bool settings_save(app_settings_t *config) {
     ini_write_string(fp, "coop_audio_filter", config->coop_audio_filter == COOP_AUDIO_FILTER_OFF ? "off"
                      : config->coop_audio_filter == COOP_AUDIO_FILTER_FAST ? "fast" : "accurate");
     ini_write_int(fp, "coop_audio_filter_ahead_ms", config->coop_audio_filter_ahead_ms);
+    ini_write_int(fp, "coop_audio_volume", config->coop_audio_volume);
     ini_write_int(fp, "coop_stream_mode", config->coop_stream_mode);
     ini_write_int(fp, "coop_encoder", config->coop_encoder);
     ini_write_bool(fp, "coop_host_tuning", config->coop_host_tuning);
@@ -925,6 +927,10 @@ static int settings_parse(app_settings_t *config, const char *section, const cha
         if (!INI_IS_TRUE(value)) {
             config->coop_audio_filter = COOP_AUDIO_FILTER_OFF;
         }
+    } else if (INI_NAME_MATCH("coop_audio_volume")) {
+        set_int(&config->coop_audio_volume, value);
+        int v = (config->coop_audio_volume + 5) / 10 * 10;
+        config->coop_audio_volume = v < 50 ? 50 : v > 300 ? 300 : v;
     } else if (INI_NAME_MATCH("coop_audio_filter_ahead_ms")) {
         set_int(&config->coop_audio_filter_ahead_ms, value);
         int ms = (config->coop_audio_filter_ahead_ms + 2) / 5 * 5;
